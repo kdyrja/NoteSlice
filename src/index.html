@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoteSlice</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">NoteSlice</div>
+
+      <div class="toolbar-actions">
+        <label class="btn btn-primary" for="file-input" data-i18n="loadFile">Načíst audio / video</label>
+        <input id="file-input" type="file" accept="audio/*,video/*" hidden />
+
+        <button id="save-project-btn" class="btn" disabled data-i18n="saveProject">💾 Uložit projekt</button>
+        <label class="btn" for="load-project-input" data-i18n="loadProject">📂 Načíst projekt</label>
+        <input id="load-project-input" type="file" accept=".nslice,.json" hidden />
+
+        <button id="toggle-video-btn" class="btn" disabled data-i18n="showVideo">Zobrazit video</button>
+        <button id="settings-btn" class="btn" data-i18n="settings">⚙ Nastavení</button>
+        <button id="lang-toggle" class="btn btn-outline">ENG</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Panel nastavení -->
+      <section id="settings-panel" class="card settings-panel hidden">
+        <div class="card-header">
+          <span data-i18n="settingsTitle">Nastavení</span>
+          <button id="close-settings-btn" class="btn btn-sm" data-i18n="close">Zavřít</button>
+        </div>
+
+        <div class="settings-grid">
+          <label class="checkbox-label">
+            <input id="show-keyboard-cb" type="checkbox" checked />
+            <span data-i18n="showKeyboard">Zobrazit spektrální klaviaturu</span>
+          </label>
+
+          <label class="select-label">
+            <span data-i18n="themeLabel">Vzhled:</span>
+            <select id="theme-select">
+              <option value="dark" data-i18n="themeDark">Tmavý</option>
+              <option value="light" data-i18n="themeLight">Světlý</option>
+            </select>
+          </label>
+
+          <label class="select-label">
+            <span data-i18n="guiScaleLabel">Velikost rozhraní:</span>
+            <select id="gui-scale-select">
+              <option value="0.85">85 %</option>
+              <option value="1" selected>100 %</option>
+              <option value="1.15">115 %</option>
+              <option value="1.3">130 %</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+      <div id="file-name" class="file-name" data-i18n="noFile">Žádný soubor není načten</div>
+
+      <!-- Volitelné okno pro video -->
+      <section id="video-panel" class="video-panel hidden">
+        <video id="media-player" controls></video>
+      </section>
+
+      <!-- Zvuková vlna + zoom -->
+      <section class="card">
+        <div class="card-header">
+          <span data-i18n="waveformTitle">Zvuková vlna (tažením označíš smyčku, okraje lze posouvat)</span>
+          <div class="zoom-controls">
+            <button id="zoom-out-btn" class="btn btn-sm" title="Oddálit">−</button>
+            <span id="zoom-value" class="mono">1×</span>
+            <button id="zoom-in-btn" class="btn btn-sm" title="Přiblížit">+</button>
+            <button id="zoom-reset-btn" class="btn btn-sm">1×</button>
+            <span id="time-display" class="mono">0:00.00 / 0:00.00</span>
+          </div>
+        </div>
+        <canvas id="waveform" width="1200" height="170"></canvas>
+        <input id="wave-scroll" type="range" min="0" max="1000" value="0" class="wave-scroll hidden" />
+      </section>
+
+      <!-- Ovládání přehrávání, smyčky, exportu a hlasitosti -->
+      <section class="controls-bar">
+        <button id="play-btn" class="btn btn-big btn-primary" disabled data-i18n="play">▶ Přehrát</button>
+        <button id="stop-btn" class="btn btn-big" disabled data-i18n="stop">■ Stop</button>
+        <button id="loop-btn" class="btn btn-big" disabled data-i18n="loopOff">↻ Smyčka: VYP</button>
+        <button id="clear-loop-btn" class="btn" disabled data-i18n="clearLoop">Zrušit smyčku</button>
+        <button id="export-btn" class="btn" disabled data-i18n="exportClip">🎵 Exportovat výsek (.wav)</button>
+
+        <div class="volume-control">
+          <span data-i18n="volume">Hlasitost</span>
+          <button id="vol-down-btn" class="btn btn-sm">−5 %</button>
+          <input id="volume-slider" type="range" min="0" max="200" step="1" value="100" />
+          <button id="vol-up-btn" class="btn btn-sm">+5 %</button>
+          <span id="volume-value" class="mono">100 %</span>
+        </div>
+      </section>
+
+      <!-- Rychlost, EQ a potlačení zpěvu -->
+      <section class="grid-panels">
+        <div class="card">
+          <div class="card-header">
+            <span data-i18n="speedTitle">Rychlost přehrávání</span>
+            <span id="speed-value" class="mono">100 %</span>
+          </div>
+          <input id="speed-slider" type="range" min="25" max="200" step="1" value="100" />
+          <div class="row-actions">
+            <button class="btn btn-sm speed-step" data-step="-5">−5 %</button>
+            <button class="btn btn-sm speed-step" data-step="-1">−1 %</button>
+            <button class="btn btn-sm speed-step" data-step="1">+1 %</button>
+            <button class="btn btn-sm speed-step" data-step="5">+5 %</button>
+            <button class="btn btn-sm speed-preset" data-speed="50">50 %</button>
+            <button class="btn btn-sm speed-preset" data-speed="75">75 %</button>
+            <button class="btn btn-sm speed-preset" data-speed="100">100 %</button>
+            <button class="btn btn-sm speed-preset" data-speed="150">150 %</button>
+            <button class="btn btn-sm speed-preset" data-speed="200">200 %</button>
+          </div>
+          <div class="row-actions">
+            <label class="checkbox-label">
+              <input id="preserve-pitch" type="checkbox" checked />
+              <span data-i18n="preservePitch">Zachovat výšku tónu</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span data-i18n="eqTitle">Ekvalizér a filtr</span>
+            <div class="row-inline">
+              <label class="checkbox-label">
+                <input id="karaoke-toggle" type="checkbox" />
+                <span data-i18n="karaoke">Potlačit zpěv</span>
+              </label>
+              <button id="eq-reset-btn" class="btn btn-sm" data-i18n="reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="eq-vertical-grid">
+            <div class="eq-col">
+              <span id="eq-b0-val" class="mono eq-val-sm">0 dB</span>
+              <button class="btn btn-xs eq-step" data-target="eq-b0" data-step="1">+</button>
+              <div class="v-slider-wrap">
+                <input id="eq-b0" class="v-slider" type="range" min="-15" max="15" step="1" value="0" />
+              </div>
+              <button class="btn btn-xs eq-step" data-target="eq-b0" data-step="-1">−</button>
+              <span class="eq-freq">80 Hz</span>
+            </div>
+
+            <div class="eq-col">
+              <span id="eq-b1-val" class="mono eq-val-sm">0 dB</span>
+              <button class="btn btn-xs eq-step" data-target="eq-b1" data-step="1">+</button>
+              <div class="v-slider-wrap">
+                <input id="eq-b1" class="v-slider" type="range" min="-15" max="15" step="1" value="0" />
+              </div>
+              <button class="btn btn-xs eq-step" data-target="eq-b1" data-step="-1">−</button>
+              <span class="eq-freq">250 Hz</span>
+            </div>
+
+            <div class="eq-col">
+              <span id="eq-b2-val" class="mono eq-val-sm">0 dB</span>
+              <button class="btn btn-xs eq-step" data-target="eq-b2" data-step="1">+</button>
+              <div class="v-slider-wrap">
+                <input id="eq-b2" class="v-slider" type="range" min="-15" max="15" step="1" value="0" />
+              </div>
+              <button class="btn btn-xs eq-step" data-target="eq-b2" data-step="-1">−</button>
+              <span class="eq-freq">1 kHz</span>
+            </div>
+
+            <div class="eq-col">
+              <span id="eq-b3-val" class="mono eq-val-sm">0 dB</span>
+              <button class="btn btn-xs eq-step" data-target="eq-b3" data-step="1">+</button>
+              <div class="v-slider-wrap">
+                <input id="eq-b3" class="v-slider" type="range" min="-15" max="15" step="1" value="0" />
+              </div>
+              <button class="btn btn-xs eq-step" data-target="eq-b3" data-step="-1">−</button>
+              <span class="eq-freq">3.5 kHz</span>
+            </div>
+
+            <div class="eq-col">
+              <span id="eq-b4-val" class="mono eq-val-sm">0 dB</span>
+              <button class="btn btn-xs eq-step" data-target="eq-b4" data-step="1">+</button>
+              <div class="v-slider-wrap">
+                <input id="eq-b4" class="v-slider" type="range" min="-15" max="15" step="1" value="0" />
+              </div>
+              <button class="btn btn-xs eq-step" data-target="eq-b4" data-step="-1">−</button>
+              <span class="eq-freq">10 kHz</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Volitelná spektrální klaviatura -->
+      <section id="keyboard-section" class="card">
+        <div class="card-header">
+          <span data-i18n="keyboardTitle">Spektrální klaviatura (živé zvýraznění tónů)</span>
+        </div>
+        <canvas id="spectrum-canvas" width="1200" height="70"></canvas>
+        <div id="piano" class="piano"></div>
+      </section>
+
+      <!-- Nápověda zůstává vidět vždy -->
+      <footer class="shortcuts-footer" data-i18n="shortcutsHint">
+        Zkratky: Mezerník = Přehrát/Pauza | L = Smyčka | Kolečko myši nad vlnou = Zoom
+      </footer>
+    </main>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
