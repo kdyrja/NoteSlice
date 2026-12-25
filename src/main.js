@@ -243,7 +243,11 @@ function applyLanguage() {
   toggleVideoBtn.textContent = videoPanel.classList.contains("hidden")
     ? dict.showVideo
     : dict.hideVideo;
-  if (!fileLoaded) fileNameEl.textContent = dict.noFile;
+  if (fileLoaded && currentFileMeta?.name) {
+    fileNameEl.textContent = currentFileMeta.name;
+  } else {
+    fileNameEl.textContent = dict.noFile;
+  }
 }
 
 langToggleBtn.addEventListener("click", () => {
@@ -321,14 +325,18 @@ function setupAudioGraph() {
 }
 
 function setVolume(val) {
-  const clamped = Math.min(200, Math.max(0, Number(val)));
-  volumeSlider.value = clamped;
-  volumeValue.textContent = `${clamped} %`;
-  if (masterGain) {
-    masterGain.gain.value = clamped / 100;
-  } else {
-    media.volume = Math.min(1, clamped / 100);
-  }
+  const pct = Number(val);
+  volumeSlider.value = pct;
+  volumeValue.textContent = `${pct} %`; // <- tady dej svůj přesný název proměnné z úvodu souboru
+  if (!masterGain) return;
+
+  // 0–100 % lineárně; nad 100 % prudší boost (na 200 % = 3.5x, tedy ~+11 dB)
+  const gain = pct <= 100
+    ? pct / 100
+    : 1 + ((pct - 100) / 100) * 2.5;
+
+  masterGain.gain.value = gain;
+  media.volume = 1;
 }
 
 volumeSlider.addEventListener("input", () => setVolume(volumeSlider.value));
