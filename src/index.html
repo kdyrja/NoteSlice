@@ -107,23 +107,25 @@
             <span id="speed-value" class="mono">100 %</span>
           </div>
           <input id="speed-slider" type="range" min="25" max="200" step="1" value="100" />
-          <div class="row-actions">
-            <button class="btn btn-sm speed-step" data-step="-5">−5 %</button>
-            <button class="btn btn-sm speed-step" data-step="-1">−1 %</button>
-            <button class="btn btn-sm speed-step" data-step="1">+1 %</button>
-            <button class="btn btn-sm speed-step" data-step="5">+5 %</button>
-            <button class="btn btn-sm speed-preset" data-speed="50">50 %</button>
-            <button class="btn btn-sm speed-preset" data-speed="75">75 %</button>
-            <button class="btn btn-sm speed-preset" data-speed="100">100 %</button>
-            <button class="btn btn-sm speed-preset" data-speed="150">150 %</button>
-            <button class="btn btn-sm speed-preset" data-speed="200">200 %</button>
-          </div>
-          <div class="row-actions">
-            <label class="checkbox-label">
-              <input id="preserve-pitch" type="checkbox" checked />
-              <span data-i18n="preservePitch">Zachovat výšku tónu</span>
-            </label>
-          </div>
+<div class="preset-row">
+  <button class="btn btn-sm speed-step" data-step="-5">−5 %</button>
+  <button class="btn btn-sm speed-step" data-step="-1">−1 %</button>
+  <button class="btn btn-sm speed-step" data-step="1">+1 %</button>
+  <button class="btn btn-sm speed-step" data-step="5">+5 %</button>
+</div>
+<div class="preset-row">
+  <button class="btn btn-sm speed-preset" data-speed="50">50 %</button>
+  <button class="btn btn-sm speed-preset" data-speed="75">75 %</button>
+  <button class="btn btn-sm speed-preset" data-speed="100">100 %</button>
+  <button class="btn btn-sm speed-preset" data-speed="150">150 %</button>
+  <button class="btn btn-sm speed-preset" data-speed="200">200 %</button>
+</div>
+<div class="row-actions">
+  <label class="checkbox-label">
+    <input id="preserve-pitch" type="checkbox" checked />
+    <span data-i18n="preservePitch">Zachovat výšku tónu</span>
+  </label>
+</div>
         </div>
 
         <div class="card">
